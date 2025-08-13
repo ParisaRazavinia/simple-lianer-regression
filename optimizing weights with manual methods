@@ -1,0 +1,47 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+class LinearRegressionManual:
+    def __init__(self, x=None, y=None):
+        self.x = np.array(x) if x is not None else None
+        self.y = np.array(y) if y is not None else None
+        self.w0 = None
+        self.w1 = None
+
+    @staticmethod
+    def generate_random_data(size, low=1, high=10, seed=None):
+        rng = np.random.default_rng(seed)
+        data = rng.uniform(low, high, size)
+        return np.round(data, 2)
+
+    def calculate_weights(self):
+        if self.x is None or self.y is None:
+            raise ValueError("داده‌ها خالی هستند! اول x و y را مقدار بدهید.")
+
+        X, Y, xi_yi, xi_2 = 0, 0, 0, 0
+        n = len(self.x)
+
+        for i in range(n):
+            X += self.x[i]
+            Y += self.y[i]
+            xi_yi += self.x[i] * self.y[i]
+            xi_2 += self.x[i] ** 2
+
+        self.w1 = (n * xi_yi - X * Y) / (n * xi_2 - X ** 2)
+        self.w0 = (Y - self.w1 * X) / n
+        return self.w0, self.w1
+
+    def plot(self):
+        if self.w0 is None or self.w1 is None:
+            raise ValueError("اول باید calculate_weights را اجرا کنید.")
+
+        x_line = np.linspace(min(self.x), max(self.x), len(self.x))
+        y_line = self.w0 + self.w1 * x_line
+
+        plt.scatter(self.x, self.y, color='blue', label='Data points')
+        plt.plot(x_line, y_line, color='red', label=f'y = {self.w0:.2f} + {self.w1:.2f}x')
+        plt.xlabel('x')
+        plt.ylabel('y')
+        plt.legend()
+        plt.grid(True)
+        plt.show()
